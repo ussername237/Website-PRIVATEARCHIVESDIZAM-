@@ -124,8 +124,8 @@ export default function Favorites() {
                       >
                         <Poster src={movie.poster} title={movie.title} />
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium text-slate-100">
-                            {movie.title}
+                          <span className="movie-title block truncate text-sm font-medium text-slate-100">
+                            <span className="movie-title">{movie.title}</span>
                           </span>
                           <span className="mt-1 block text-xs text-slate-500">
                             {movie.year || "Tahun belum diketahui"}

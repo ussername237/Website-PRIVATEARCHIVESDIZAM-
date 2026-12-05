@@ -20,9 +20,9 @@
 
 .mv-title {
   margin: 10px 0 0;
-  font-family: var(--mv-display);
+  font-family: "Cabinet Grotesk", sans-serif;
   font-size: clamp(1.55rem, 3.2vw, 2.35rem);
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.05;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -36,7 +36,7 @@
 }
 
 .mv-counter {
-  font-family: var(--mv-display);
+  font-family: "Cabinet Grotesk", sans-serif;
   font-size: 0.95rem;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -177,12 +177,12 @@
   background:
     linear-gradient(
       to top,
-      rgba(4, 3, 6, 0.97) 0%,
-      rgba(4, 3, 6, 0.86) 30%,
-      rgba(6, 4, 9, 0.42) 60%,
-      rgba(8, 5, 11, 0.1) 100%
+      rgba(11, 31, 75, 0.97) 0%,
+      rgba(11, 31, 75, 0.86) 30%,
+      rgba(18, 40, 90, 0.48) 60%,
+      rgba(18, 40, 90, 0.12) 100%
     ),
-    linear-gradient(to right, rgba(5, 3, 8, 0.8), transparent 60%);
+    linear-gradient(to right, rgba(11, 31, 75, 0.82), transparent 60%);
 }
 
 .mv-card__glow {
@@ -225,7 +225,7 @@
   right: 10%;
   font-family: var(--mv-display);
   font-size: clamp(2.4rem, 7.5vw, 5.6rem);
-  font-weight: 600;
+  font-weight: 800;
   line-height: 0.86;
   letter-spacing: 0.01em;
   text-transform: uppercase;
@@ -299,7 +299,7 @@
   margin: 0;
   font-family: var(--mv-display);
   font-size: clamp(1.85rem, 4.4vw, 3.3rem);
-  font-weight: 600;
+  font-weight: 800;
   line-height: 0.98;
   text-transform: uppercase;
   letter-spacing: 0.005em;
@@ -493,12 +493,12 @@
     background:
       linear-gradient(
         to top,
-        rgba(4, 3, 6, 0.97) 0%,
-        rgba(4, 3, 6, 0.9) 42%,
-        rgba(6, 4, 9, 0.35) 72%,
-        rgba(8, 5, 11, 0.08) 100%
+        rgba(11, 31, 75, 0.97) 0%,
+        rgba(11, 31, 75, 0.9) 42%,
+        rgba(18, 40, 90, 0.38) 72%,
+        rgba(18, 40, 90, 0.1) 100%
       ),
-      linear-gradient(to right, rgba(5, 3, 8, 0.55), transparent 80%);
+      linear-gradient(to right, rgba(11, 31, 75, 0.6), transparent 80%);
   }
 
   .mv-card__content {

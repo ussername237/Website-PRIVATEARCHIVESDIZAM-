@@ -8,7 +8,7 @@
 .mv-page h3,
 .mv-page h4 {
   margin: 0;
-  font-family: var(--mv-display);
+  font-family: "Cabinet Grotesk", sans-serif;
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: 0.01em;
@@ -25,7 +25,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(7, 6, 9, 0.72);
+  background: rgba(11, 31, 75, 0.82);
   border-bottom: 1px solid var(--mv-line);
   backdrop-filter: blur(16px) saturate(140%);
 }
@@ -56,7 +56,7 @@
   box-shadow:
     0 10px 26px -10px var(--mv-red-glow),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  font-family: var(--mv-display);
+  font-family: "Cabinet Grotesk", sans-serif;
   font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -381,7 +381,7 @@
   border: 1px solid var(--mv-line);
   background:
     radial-gradient(120% 90% at 20% 0%, var(--accent-a, #222731), transparent 70%),
-    linear-gradient(165deg, var(--accent-a, #222731), var(--accent-b, #0d0f13) 80%);
+    linear-gradient(165deg, var(--accent-a, #12285A), var(--accent-b, #0B1F4B) 80%);
   transition:
     transform 0.4s cubic-bezier(0.22, 0.68, 0, 1),
     border-color 0.3s ease,
@@ -401,7 +401,7 @@
   position: absolute;
   inset: auto 0 0 0;
   height: 45%;
-  background: linear-gradient(to top, rgba(5, 4, 8, 0.78), transparent);
+  background: linear-gradient(to top, rgba(11, 31, 75, 0.78), transparent);
   pointer-events: none;
 }
 
@@ -453,7 +453,7 @@
   padding: 3px 8px 3px 6px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(6, 4, 9, 0.7);
+  background: rgba(11, 31, 75, 0.78);
   backdrop-filter: blur(8px);
   font-size: 0.7rem;
   font-weight: 700;
@@ -471,7 +471,7 @@
   margin-top: 10px;
   font-family: var(--mv-display);
   font-size: 0.98rem;
-  font-weight: 500;
+  font-weight: 800;
   line-height: 1.25;
   letter-spacing: 0.015em;
   text-transform: uppercase;

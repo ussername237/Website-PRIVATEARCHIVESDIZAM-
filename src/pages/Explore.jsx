@@ -173,7 +173,7 @@ export default function Explore() {
   }
 
   return (
-    <div className="archive-secondary-page min-h-screen bg-[#0D0B0E] text-[#D8C9A7]">
+    <div className="archive-secondary-page min-h-screen bg-[#0B1F4B] text-[#F5F3EE]">
       <AppNavigation />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <header className="mb-7">
@@ -201,20 +201,20 @@ export default function Explore() {
 
         <form
           onSubmit={submitSearch}
-          className="mb-8 flex flex-wrap gap-2 rounded-2xl border border-white/[0.07] bg-[#111318] p-3"
+          className="mb-8 flex flex-wrap gap-2 rounded-2xl border border-white/[0.07] bg-[#12285A] p-3"
         >
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Cari judul atau tahun"
             aria-label="Cari judul atau tahun"
-            className="min-w-0 flex-1 rounded-xl bg-black/20 px-4 py-3 text-base text-white outline-none placeholder:text-slate-600 focus:ring-1 focus:ring-white/20 sm:text-sm"
+            className="min-w-0 flex-1 rounded-xl bg-[#0B1F4B]/45 px-4 py-3 text-base text-white outline-none placeholder:text-slate-600 focus:ring-1 focus:ring-white/20 sm:text-sm"
           />
           <select
             value={genreFilter}
             onChange={(event) => setGenreFilter(event.target.value)}
             aria-label="Filter berdasarkan genre"
-            className="min-h-11 rounded-xl border border-white/10 bg-[#17191f] px-3 text-sm text-slate-200 outline-none focus:ring-1 focus:ring-white/20"
+            className="min-h-11 rounded-xl border border-white/10 bg-[#0B1F4B] px-3 text-sm text-slate-200 outline-none focus:ring-1 focus:ring-white/20"
           >
             <option value="">Semua genre</option>
             {availableGenres.map((genre) => (
@@ -270,7 +270,7 @@ export default function Explore() {
             Memuat daftar film...
           </p>
         ) : visibleMovies.length ? (
-          <div className="divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-white/[0.07] bg-[#101216]">
+          <div className="divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-white/[0.07] bg-[#12285A]">
             {visibleMovies.map((movie) => {
               const added = collection.some(
                 (item) =>
@@ -290,7 +290,7 @@ export default function Explore() {
                   >
                     <Poster src={movie.poster} title={movie.title} />
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-slate-100">
+                      <span className="movie-title block truncate text-sm font-medium text-slate-100">
                         {movie.title}
                       </span>
                       <span className="mt-1 block text-xs text-slate-500">

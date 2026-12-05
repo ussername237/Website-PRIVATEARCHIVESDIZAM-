@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import ArrowIcon from "../components/ArrowIcon.jsx";
-import AppNavigation from "../components/AppNavigation.jsx";
 import UndoToast from "../components/UndoToast.jsx";
 import { getSession } from "../lib/auth.js";
 import {
@@ -23,6 +22,7 @@ const LANGUAGES = [
 export default function MovieDetails() {
   const { movieId } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const email = getSession()?.email || "";
   const routeMovie = location.state?.movie;
   const movie = routeMovie || {
@@ -199,30 +199,10 @@ export default function MovieDetails() {
         <span>LAZIAF</span>
         <span>DIZAM</span>
       </div>
-      <AppNavigation hideBack />
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-        <Link
-          to={location.state?.returnToAdd ? "/dashboard" : "/explore"}
-          state={
-            location.state?.returnToAdd
-              ? {
-                  returnToAdd: true,
-                  addTitle: location.state.addTitle,
-                  addYear: location.state.addYear,
-                }
-              : undefined
-          }
-          aria-label="Kembali"
-          title="Kembali"
-          className="detail-back-link"
-        >
-          <ArrowIcon direction="left" className="detail-back-link__arrow" />
-          <span>Kembali</span>
-        </Link>
-
-        <section className="mt-5 overflow-hidden rounded-3xl border border-white/[0.07] bg-[#111318]">
+      <main className="mx-auto max-w-5xl px-4 pb-28 py-8 sm:px-6 sm:py-10">
+        <section className="mt-5 overflow-hidden rounded-3xl border border-white/[0.07] bg-[#12285A]">
           <div className="grid md:grid-cols-[250px_1fr]">
-            <div className="min-h-72 bg-black/20">
+            <div className="min-h-72 bg-[#0B1F4B]/20">
               {movie.poster || details?.poster ? (
                 <img
                   src={movie.poster || details.poster}
@@ -230,7 +210,7 @@ export default function MovieDetails() {
                   className="h-full max-h-[420px] w-full object-cover"
                 />
               ) : (
-                <div className="grid h-full min-h-72 place-items-center p-8 text-center text-sm text-slate-500">
+                <div className="movie-title grid h-full min-h-72 place-items-center p-8 text-center text-sm text-slate-500">
                   {details?.title || movie.title}
                 </div>
               )}
@@ -239,7 +219,7 @@ export default function MovieDetails() {
               <p className="text-xs tracking-[0.18em] text-slate-500">
                 DETAIL FILM · DATA TMDB
               </p>
-              <h1 className="mt-3 text-3xl font-semibold text-white">
+              <h1 className="movie-title mt-3 text-3xl font-semibold text-white">
                 {details?.title || movie.title}
               </h1>
               <p className="mt-2 text-sm text-slate-500">
@@ -291,7 +271,7 @@ export default function MovieDetails() {
                 <select
                   value={language}
                   onChange={(event) => setLanguage(event.target.value)}
-                  className="rounded-xl border border-white/10 bg-[#191b20] px-3 py-2 text-sm text-white outline-none focus:border-white/30"
+                  className="rounded-xl border border-white/10 bg-[#0B1F4B] px-3 py-2 text-sm text-white outline-none focus:border-white/30"
                 >
                   {LANGUAGES.map((option) => (
                     <option key={option.code} value={option.code}>
@@ -345,7 +325,7 @@ export default function MovieDetails() {
                 </a>
               </div>
               {details.cast.length ? (
-                <div className="divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-white/[0.07] bg-[#101216]">
+                <div className="divide-y divide-white/[0.07] overflow-hidden rounded-2xl border border-white/[0.07] bg-[#12285A]">
                   {details.cast.map((person) => (
                     <a
                       key={person.id}
@@ -412,7 +392,7 @@ export default function MovieDetails() {
                       href={`https://www.youtube.com/watch?v=${video.key}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-2xl border border-white/[0.07] bg-[#111318] p-4 transition hover:border-white/20"
+                      className="rounded-2xl border border-white/[0.07] bg-[#12285A] p-4 transition hover:border-white/20"
                     >
                       <p className="text-sm font-medium text-slate-200">{video.name}</p>
                       <p className="mt-1 text-xs text-slate-500">
@@ -431,6 +411,58 @@ export default function MovieDetails() {
           </>
         )}
       </main>
+
+      <nav
+        aria-label="Navigasi halaman detail"
+        className="detail-floating-nav fixed inset-x-0 bottom-5 z-40 flex justify-center gap-3 px-4 sm:bottom-8 sm:justify-start sm:px-8"
+      >
+        <button
+          type="button"
+          onClick={() => {
+            if (location.state?.returnToAdd) {
+              navigate("/dashboard", {
+                replace: true,
+                state: {
+                  returnToAdd: true,
+                  addTitle: location.state.addTitle || "",
+                  addYear: location.state.addYear || "",
+                },
+              });
+            } else if (window.history.state?.idx > 0) {
+              navigate(-1);
+            } else {
+              navigate("/dashboard", { replace: true });
+            }
+          }}
+          aria-label="Kembali"
+          title="Kembali"
+          className="detail-nav-action detail-nav-back group"
+        >
+          <ArrowIcon direction="left" className="h-5 w-5 transition-transform duration-300 group-hover:-translate-x-0.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate("/dashboard", { replace: true })}
+          aria-label="Halaman utama"
+          title="Halaman utama"
+          className="detail-nav-action detail-nav-home group"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-5 w-5"
+            aria-hidden="true"
+          >
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5.5 9.5V21h13V9.5" />
+            <path d="M9.5 21v-6h5v6" />
+          </svg>
+        </button>
+      </nav>
 
       {undoMovie && (
         <UndoToast

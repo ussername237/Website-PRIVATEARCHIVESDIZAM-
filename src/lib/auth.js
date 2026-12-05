@@ -1,4 +1,24 @@
-let sessionCache = null;
+const SESSION_CACHE_KEY = "mv_session_cache";
+let sessionCache = readSessionCache();
+
+function readSessionCache() {
+  try {
+    const value = sessionStorage.getItem(SESSION_CACHE_KEY);
+    return value ? JSON.parse(value) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionCache(session) {
+  sessionCache = session;
+  try {
+    if (session) sessionStorage.setItem(SESSION_CACHE_KEY, JSON.stringify(session));
+    else sessionStorage.removeItem(SESSION_CACHE_KEY);
+  } catch {
+    // Cache is only an optimization; the session cookie remains authoritative.
+  }
+}
 
 export function getSession() {
   return sessionCache;
@@ -16,18 +36,18 @@ export async function refreshSession() {
   });
 
   if (response.status === 401) {
-    sessionCache = null;
+    writeSessionCache(null);
     return null;
   }
 
   const data = await readResponse(response);
-  sessionCache = data.user;
+  writeSessionCache(data.user);
   return sessionCache;
 }
 
 export async function login(email, password) {
   const data = await sendAuthRequest("/api/auth/login", { email, password });
-  sessionCache = data.user;
+  writeSessionCache(data.user);
   return sessionCache;
 }
 
@@ -38,13 +58,13 @@ export async function register(name, email, password, registrationCode) {
     password,
     registrationCode,
   });
-  sessionCache = data.user;
+  writeSessionCache(data.user);
   return sessionCache;
 }
 
 export async function logout() {
   await sendAuthRequest("/api/auth/logout");
-  sessionCache = null;
+  writeSessionCache(null);
 }
 
 async function sendAuthRequest(url, body) {

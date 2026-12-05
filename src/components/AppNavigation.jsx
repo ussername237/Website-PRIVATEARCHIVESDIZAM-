@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import ArrowIcon from "./ArrowIcon.jsx";
+import BrandLogo from "./BrandLogo.jsx";
 import { logout } from "../lib/auth.js";
 
 export default function AppNavigation({ onBack, hideSearch = false, hideBack = false }) {
@@ -8,35 +9,20 @@ export default function AppNavigation({ onBack, hideSearch = false, hideBack = f
   const location = useLocation();
   const [signOutError, setSignOutError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   function scrollToTop() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function goBack() {
-    if (location.pathname.startsWith("/genres/")) {
-      const slug = location.pathname.replace(/^\/genres\/?/, "");
-      if (slug) {
-        sessionStorage.setItem("mv_scroll_to_genre", slug);
-      }
-      navigate("/genres");
-      return;
-    }
-    if (location.pathname === "/genres") {
-      navigate("/dashboard");
-      return;
-    }
-
-    const historyState = window.history.state;
-    if (historyState && Number.isInteger(historyState.idx) && historyState.idx > 0) {
+    if (window.history.state?.idx > 0) {
       navigate(-1);
-      return;
+    } else if (location.pathname.startsWith("/genres/")) {
+      navigate("/genres", { replace: true });
+    } else {
+      navigate("/dashboard", { replace: true });
     }
-
-    const fallback = location.pathname.startsWith("/movie/")
-      ? "/explore"
-      : "/dashboard";
-    navigate(fallback, { replace: true });
   }
 
   async function signOut() {
@@ -45,6 +31,7 @@ export default function AppNavigation({ onBack, hideSearch = false, hideBack = f
     setSignOutError("");
     try {
       await logout();
+      setLogoutConfirmOpen(false);
       navigate("/login", { replace: true });
     } catch (error) {
       setSignOutError(error.message || "Gagal keluar. Coba lagi.");
@@ -54,13 +41,10 @@ export default function AppNavigation({ onBack, hideSearch = false, hideBack = f
   }
 
   const isGenrePage = location.pathname.startsWith("/genres");
-  const shouldHideSearch = hideSearch || isGenrePage;
 
   const navLinks = [
-    ...(isGenrePage ? [] : [{ to: "/dashboard", label: "HALAMAN UTAMA", onClick: scrollToTop }]),
-    ...(shouldHideSearch ? [] : [{ to: "/explore", label: "PENCARIAN" }]),
-    ...(isGenrePage ? [] : [{ to: "/favorites", label: "FAV" }]),
-    ...(isGenrePage ? [] : [{ to: "/genres", label: "GENRE" }]),
+    { to: "/dashboard", label: "HALAMAN UTAMA", icon: "home", onClick: scrollToTop },
+    { to: "/genres", label: "GENRE", icon: "genres" },
   ];
 
   return (
@@ -77,38 +61,35 @@ export default function AppNavigation({ onBack, hideSearch = false, hideBack = f
           onClick={scrollToTop}
           className="app-navigation__brand da-brand-link flex shrink-0 items-center gap-2.5"
         >
-          <span className="brand-monogram" role="img" aria-label="Logo LLD">
-            <span className="brand-monogram__letter brand-monogram__letter--l" aria-hidden="true">L</span>
-            <span className="brand-monogram__letter brand-monogram__letter--l2" aria-hidden="true">L</span>
-            <span className="brand-monogram__letter brand-monogram__letter--d" aria-hidden="true">D</span>
-          </span>
+          <BrandLogo className="app-navigation__logo" />
           <span className="hidden text-[10px] font-semibold tracking-[0.06em] text-[#F5F3EE] sm:inline">
             PrivateArchivesDizam
           </span>
         </Link>
-
-        {!isGenrePage && !hideBack && (
-          <button
-            type="button"
-            onClick={onBack || goBack}
-            className="da-modal-close flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-[#F5F3EE]/20 bg-[#F5F3EE]/[0.035] px-3.5 text-xs font-medium text-[#F5F3EE]/80 transition hover:border-[#FF5A4F]/40 hover:bg-[#FF5A4F]/12 hover:text-[#F5F3EE]"
-            aria-label="Kembali"
-          >
-            <ArrowIcon direction="left" className="h-4 w-4" />
-            <span>Kembali</span>
-          </button>
-        )}
 
         {navLinks.length > 0 && (
           <nav
             aria-label="Navigasi koleksi"
             className="app-navigation__links order-3 flex w-full items-center justify-center gap-1 pb-1 sm:order-none sm:w-auto sm:pb-0"
           >
-            {navLinks.map(({ to, label, onClick }) => (
+            {!hideBack && (
+              <button
+                type="button"
+                onClick={onBack || goBack}
+                aria-label="Kembali"
+                className="app-navigation__back da-nav-link"
+              >
+                <ArrowIcon direction="left" className="h-4 w-4" />
+                <span>Kembali</span>
+              </button>
+            )}
+            {navLinks.map(({ to, label, icon, onClick }) => (
               <NavLink
                 key={to}
                 to={to}
                 onClick={onClick}
+                aria-label={label}
+                title={label}
                 className={({ isActive }) =>
                   "da-nav-link rounded-full px-2.5 py-2 text-[9px] font-semibold tracking-[0.04em] transition sm:px-4 sm:text-[11px] " +
                   (isActive
@@ -116,7 +97,22 @@ export default function AppNavigation({ onBack, hideSearch = false, hideBack = f
                     : "text-[#F5F3EE]/60 hover:bg-[#F5F3EE]/[0.06] hover:text-[#F5F3EE]")
                 }
               >
-                {label}
+                {icon === "home" ? (
+                  <BrandLogo className="app-navigation__nav-logo" />
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                    className="app-navigation__nav-icon"
+                  >
+                    <path d="M4 6h16M4 12h16M4 18h16" />
+                  </svg>
+                )}
+                <span className="app-navigation__nav-label">{label}</span>
               </NavLink>
             ))}
           </nav>
@@ -124,7 +120,7 @@ export default function AppNavigation({ onBack, hideSearch = false, hideBack = f
 
         <button
           type="button"
-          onClick={signOut}
+              onClick={() => setLogoutConfirmOpen(true)}
           className="app-navigation__logout group flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border border-[#F5F3EE]/15 bg-[#F5F3EE]/[0.04] px-2.5 text-[10px] font-semibold tracking-[0.08em] text-[#F5F3EE]/65 backdrop-blur transition duration-300 hover:border-[#FF5A4F]/40 hover:bg-[#FF5A4F]/12 hover:text-[#F5F3EE] sm:px-3"
           aria-label="Keluar"
           title="Keluar"
@@ -153,6 +149,41 @@ export default function AppNavigation({ onBack, hideSearch = false, hideBack = f
         </p>
       )}
     </header>
+    {logoutConfirmOpen && (
+      <div className="fixed inset-0 z-[100] flex items-end justify-center bg-[#0B1F4B]/80 p-4 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-label="Konfirmasi keluar">
+        <button
+          type="button"
+          aria-label="Batal keluar"
+          onClick={() => setLogoutConfirmOpen(false)}
+          className="absolute inset-0 cursor-default"
+        />
+        <div className="relative w-full max-w-sm rounded-3xl border border-[#F5F3EE]/20 bg-[#12285A] p-5 shadow-2xl">
+          <h2 className="text-lg font-semibold text-[#F5F3EE]">Keluar dari akun?</h2>
+          <p className="mt-2 text-sm text-[#F5F3EE]/65">Anda harus masuk kembali untuk membuka koleksi film.</p>
+          {signOutError && (
+            <p role="alert" className="mt-3 text-sm text-[#FFABA3]">{signOutError}</p>
+          )}
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setLogoutConfirmOpen(false)}
+              disabled={signingOut}
+              className="min-h-11 rounded-xl border border-[#F5F3EE]/20 text-sm font-medium text-[#F5F3EE]/75 transition hover:border-[#F5F3EE]/40 hover:text-[#F5F3EE]"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={signOut}
+              disabled={signingOut}
+              className="min-h-11 rounded-xl bg-[#FF5A4F] text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {signingOut ? "Keluar..." : "Ya, keluar"}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
     </>
   );
 }

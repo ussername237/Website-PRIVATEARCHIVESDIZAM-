@@ -12,6 +12,27 @@ const IMG = "https://image.tmdb.org/t/p";
 const personInstagramCache = new Map();
 const COLLECTION_LIMIT = 1000;
 const COLLECTION_MAX_BYTES = 1_800_000;
+const PUBLIC_MOVIE_CACHE_TTL = 5 * 60 * 1000;
+
+function readPublicMovieCache(key) {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(key) || "null");
+    if (!cached || !Array.isArray(cached.movies) || Date.now() - cached.savedAt > PUBLIC_MOVIE_CACHE_TTL) {
+      return null;
+    }
+    return cached;
+  } catch {
+    return null;
+  }
+}
+
+function writePublicMovieCache(key, value) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ ...value, savedAt: Date.now() }));
+  } catch {
+    // Cache hanya optimasi; kegagalan storage tidak boleh mengganggu katalog.
+  }
+}
 
 async function requestTmdb(path, params = {}) {
   const searchParams = new URLSearchParams({
@@ -1032,16 +1053,28 @@ export async function fetchLatestMovies(page = 1) {
   if (!hasTmdb) {
     return { movies: FALLBACK_MOVIES, source: "demo", page: 1, hasMore: false };
   }
+  const cacheKey = `mv_public_now_playing_${page}`;
+  const cached = readPublicMovieCache(cacheKey);
+  if (cached) {
+    return {
+      movies: cached.movies,
+      source: cached.source,
+      page: cached.page,
+      hasMore: cached.hasMore,
+    };
+  }
   const data = await requestTmdb("/movie/now_playing", {
     region: "ID",
     page: String(page),
   });
-  return {
+  const result = {
     movies: (data.results || []).map(toItem),
     source: "tmdb",
     page: data.page || page,
     hasMore: (data.page || page) < (data.total_pages || 0),
   };
+  writePublicMovieCache(cacheKey, result);
+  return result;
 }
 
 // Film yang sedang tren minggu ini (dipakai di carousel landing page)

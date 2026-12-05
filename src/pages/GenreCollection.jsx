@@ -77,13 +77,13 @@ export default function GenreCollection() {
   }, [collectionLoaded, genreSlug, location.key, groups.length]);
 
   function goBack() {
-    if (genreSlug) {
-      sessionStorage.setItem("mv_scroll_to_genre", genreSlug);
-      sessionStorage.setItem("mv_last_clicked_genre", genreSlug);
-      navigate("/genres");
-      return;
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+    } else if (genreSlug) {
+      navigate("/genres", { replace: true });
+    } else {
+      navigate("/dashboard", { replace: true });
     }
-    navigate("/dashboard");
   }
 
   function openGenre(slug) {
@@ -188,18 +188,6 @@ export default function GenreCollection() {
           )}
         </main>
 
-        {/* Tombol kembali ergonomis di bagian bawah (posisi nyaman di HP dan laptop) */}
-        <div className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 sm:bottom-8 sm:left-8 sm:translate-x-0">
-          <button
-            type="button"
-            onClick={goBack}
-            aria-label={genreSlug ? "Kembali ke daftar genre" : "Kembali ke Dashboard"}
-            className="da-floating-back group flex min-h-[46px] items-center gap-2.5 rounded-full border border-[#F5F3EE]/25 bg-[#0B1F4B]/95 px-6 py-2.5 text-xs font-semibold tracking-wider text-[#F5F3EE] shadow-[0_10px_32px_rgba(0,0,0,0.6)] backdrop-blur-xl transition duration-300 hover:scale-105 hover:border-[#FF5A4F]/60 hover:bg-[#FF5A4F]/20 hover:text-white active:scale-95 sm:min-h-[48px] sm:px-6 sm:text-sm"
-          >
-            <ArrowIcon direction="left" className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
-            <span>Kembali</span>
-          </button>
-        </div>
       </div>
     </div>
   );
@@ -217,7 +205,7 @@ function MovieList({ movies, navigate }) {
           >
             <Poster src={movie.poster} title={movie.title} />
             <span className="min-w-0">
-              <span className="block truncate text-sm font-medium text-[#F5F3EE]">{movie.title}</span>
+              <span className="movie-title block truncate text-sm font-medium text-[#F5F3EE]">{movie.title}</span>
               <span className="mt-1 block text-xs text-[#F5F3EE]/55">
                 {movie.year || movie.expectedYear || "Tahun belum diketahui"}
                 {movie.favorite ? " · Favorit" : ""}

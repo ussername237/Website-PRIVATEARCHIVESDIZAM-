@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ArrowIcon from "../components/ArrowIcon.jsx";
+import BrandLogo from "../components/BrandLogo.jsx";
 import { login, refreshSession, register } from "../lib/auth.js";
 
 export default function Login() {
@@ -84,11 +85,7 @@ export default function Login() {
     <div className="admin-page">
       <header className="admin-header">
         <Link to="/" className="landing-brand da-brand-link">
-          <span className="brand-monogram" role="img" aria-label="Logo LLD">
-            <span className="brand-monogram__letter brand-monogram__letter--l" aria-hidden="true">L</span>
-            <span className="brand-monogram__letter brand-monogram__letter--l2" aria-hidden="true">L</span>
-            <span className="brand-monogram__letter brand-monogram__letter--d" aria-hidden="true">D</span>
-          </span>
+          <BrandLogo className="login-brand-logo" />
         </Link>
       </header>
 

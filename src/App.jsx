@@ -7,7 +7,7 @@ import {
 } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 
-import { refreshSession } from "./lib/auth.js";
+import { getSession, refreshSession } from "./lib/auth.js";
 
 const Landing = lazy(() => import("./pages/Landing.jsx"));
 const Dashboard = lazy(() => import("./pages/Dashboard.jsx"));
@@ -92,7 +92,7 @@ export default function App() {
 }
 
 function RequireAuth({ children }) {
-  const [status, setStatus] = useState("checking");
+  const [status, setStatus] = useState(() => getSession() ? "authenticated" : "checking");
   const [error, setError] = useState("");
 
   useEffect(() => {

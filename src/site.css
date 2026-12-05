@@ -5,7 +5,39 @@
   --site-cream: #F5F3EE;
   --site-line: rgba(245, 243, 238, 0.16);
   color: var(--site-cream);
-  font-family: "Plus Jakarta Sans", Inter, "Segoe UI", sans-serif;
+  font-family: "Cabinet Grotesk", "Segoe UI", sans-serif;
+}
+
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("/CabinetGrotesk-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("/CabinetGrotesk-Extrabold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+body,
+body * {
+  font-family: "Cabinet Grotesk", "Segoe UI", sans-serif !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+}
+
+.movie-title,
+.mv-card__title,
+.mv-poster__title,
+.da-carousel-caption strong {
+  font-family: "Cabinet Grotesk", "Segoe UI", sans-serif !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
 }
 
 .lazir-landing {
@@ -89,6 +121,23 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.38),
     inset 0 -5px 12px rgba(11, 31, 75, 0.2);
   animation: da-brand-3d 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.brand-logo {
+  display: block;
+  width: 4.2rem;
+  height: 4.2rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.app-navigation__logo { width: 4.8rem; height: 4.8rem; margin: -0.35rem 0; }
+.login-brand-logo { width: 9rem; height: 9rem; margin: 0 auto 0.5rem; }
+.darchive-dashboard .brand-logo { width: 3.7rem; height: 3.7rem; }
+
+@media (max-width: 639px) {
+  .app-navigation__logo { width: 3.8rem; height: 3.8rem; margin: -0.25rem 0; }
+  .darchive-dashboard .brand-logo { width: 3.15rem; height: 3.15rem; }
 }
 
 .brand-monogram::before {
@@ -214,7 +263,7 @@
   max-width: 100%;
   margin: clamp(1.2rem, 4vw, 2.7rem) 0 0;
   color: #F5F3EE;
-  font-family: "Plus Jakarta Sans", Inter, sans-serif;
+  font-family: "Cabinet Grotesk", "Segoe UI", sans-serif;
   font-size: clamp(2rem, 8vw, 7.6rem);
   font-weight: 600;
   letter-spacing: -0.075em;
@@ -379,8 +428,8 @@
   --mv-text: #F5F3EE;
   --mv-muted: rgba(245, 243, 238, 0.66);
   --mv-muted-dim: rgba(245, 243, 238, 0.43);
-  --mv-display: "Plus Jakarta Sans", Inter, "Segoe UI", sans-serif;
-  --mv-body: "Plus Jakarta Sans", Inter, "Segoe UI", sans-serif;
+  --mv-display: "Cabinet Grotesk", "Segoe UI", sans-serif;
+  --mv-body: "Cabinet Grotesk", "Segoe UI", sans-serif;
   --mv-shell: 1440px;
   --mv-gutter: clamp(16px, 4vw, 40px);
   --mv-radius: 16px;
@@ -461,8 +510,8 @@
   --mv-text: #F5F3EE;
   --mv-muted: rgba(245, 243, 238, 0.66);
   --mv-muted-dim: rgba(245, 243, 238, 0.43);
-  --mv-display: "Plus Jakarta Sans", Inter, "Segoe UI", sans-serif;
-  --mv-body: "Plus Jakarta Sans", Inter, "Segoe UI", sans-serif;
+  --mv-display: "Cabinet Grotesk", "Segoe UI", sans-serif;
+  --mv-body: "Cabinet Grotesk", "Segoe UI", sans-serif;
   --mv-shell: 1440px;
   --mv-gutter: clamp(16px, 4vw, 40px);
   --mv-radius: 16px;
@@ -900,7 +949,7 @@ button:hover > .da-arrow-icon[data-direction="up-right"] {
 
 @media (max-width: 640px) {
   .archive-secondary-page { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
-  .archive-secondary-page main { padding-top: 1.25rem; padding-bottom: 2rem; }
+  .archive-secondary-page main { padding-top: 1.25rem; padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
   .archive-secondary-page h1 { font-size: clamp(1.5rem, 5.7vw, 1.9rem); line-height: 1.2; }
   .archive-secondary-page h2 { font-size: clamp(1.15rem, 4.7vw, 1.5rem); line-height: 1.25; }
   .archive-secondary-page input,
@@ -927,19 +976,82 @@ button:hover > .da-arrow-icon[data-direction="up-right"] {
     background: rgba(11, 31, 75, 0.95);
     backdrop-filter: blur(18px);
   }
+  .app-navigation__links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .app-navigation__links:has(.app-navigation__back) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .app-navigation__links:not(:has(.app-navigation__back)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .app-navigation__links .da-nav-link {
     display: inline-flex;
-    flex: 1;
     min-height: 44px;
     align-items: center;
     justify-content: center;
+    gap: 0.35rem;
     padding-inline: 0.65rem;
     font-size: 0.58rem;
     letter-spacing: 0.025em;
     white-space: nowrap;
   }
+  .app-navigation__nav-label,
+  .app-navigation__back span {
+    display: none;
+  }
+  .app-navigation__nav-logo {
+    width: 38px;
+    height: 38px;
+  }
+  .app-navigation__nav-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .app-navigation__back {
+    width: 100%;
+  }
   .app-navigation__logout { width: 44px; }
   .archive-secondary-page .mv-page { --mv-gutter: 16px; }
+}
+
+@media (min-width: 641px) {
+  .app-navigation__nav-label {
+    display: none;
+  }
+  .app-navigation__nav-logo {
+    width: 42px;
+    height: 42px;
+  }
+  .app-navigation__nav-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .app-navigation__links .da-nav-link {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+  .app-navigation__back {
+    position: fixed;
+    z-index: 45;
+    left: 1.5rem;
+    bottom: 1.5rem;
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid rgba(245, 243, 238, 0.22);
+    border-radius: 999px;
+    background: rgba(11, 31, 75, 0.96);
+    padding: 0.7rem 1.2rem;
+    box-shadow: 0 12px 32px rgba(2, 8, 24, 0.42);
+    backdrop-filter: blur(16px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

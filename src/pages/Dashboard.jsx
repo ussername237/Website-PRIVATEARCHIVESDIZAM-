@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ArrowIcon from "../components/ArrowIcon.jsx";
+import BrandLogo from "../components/BrandLogo.jsx";
 import UndoToast from "../components/UndoToast.jsx";
 import { getSession, logout } from "../lib/auth.js";
 import {
-  getGenreSlug,
   getMovieGenres,
-  groupMoviesByGenre,
-  UNKNOWN_GENRE,
 } from "../lib/genres.js";
 import {
   ensureStarterMovies,
@@ -99,17 +97,17 @@ export default function Dashboard() {
   const location = useLocation();
   const email = getSession()?.email || "";
   const [movies, setMovies] = useState(() => loadMovies(email));
-  const [collectionLoaded, setCollectionLoaded] = useState(false);
+  const [collectionLoaded, setCollectionLoaded] = useState(() => Boolean(email));
   const [posterNotice, setPosterNotice] = useState("");
   const [saveStatus, setSaveStatus] = useState("loading");
   const [saveError, setSaveError] = useState("");
   const [signOutError, setSignOutError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [saveRetry, setSaveRetry] = useState(0);
   const [collectionRetry, setCollectionRetry] = useState(0);
   const [collectionSearch, setCollectionSearch] = useState("");
   const [collectionFilter, setCollectionFilter] = useState("all");
-  const [collectionGenre, setCollectionGenre] = useState("");
   const [collectionSort, setCollectionSort] = useState("added");
   const [spotlightIndex, setSpotlightIndex] = useState(0);
   const [spotlightDrag, setSpotlightDrag] = useState(0);
@@ -125,7 +123,7 @@ export default function Dashboard() {
   const [addNotice, setAddNotice] = useState("");
   const posterRefreshInProgress = useRef(false);
   const collectionSyncInProgress = useRef(false);
-  const skipNextSave = useRef(false);
+  const skipNextSave = useRef(Boolean(email));
   const undoTimer = useRef(null);
   const saveVersion = useRef(0);
   const spotlightPointer = useRef(null);
@@ -245,7 +243,6 @@ export default function Dashboard() {
         setCollectionLoaded(true);
         setSaveStatus("saved");
         setSaveError("");
-        return refreshMissingPosters(true);
       })
       .catch((error) => {
         if (active) {
@@ -320,10 +317,12 @@ export default function Dashboard() {
       const lastCheck = Number(localStorage.getItem(`mv_poster_check_${email}`) || 0);
       if (Date.now() - lastCheck >= 6 * 60 * 60 * 1000) refreshMissingPosters();
     };
+    const initialTimer = window.setTimeout(refreshIfDue, 8000);
     const interval = window.setInterval(refreshIfDue, 60 * 60 * 1000);
     document.addEventListener("visibilitychange", refreshIfDue);
     window.addEventListener("focus", refreshIfDue);
     return () => {
+      window.clearTimeout(initialTimer);
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", refreshIfDue);
       window.removeEventListener("focus", refreshIfDue);
@@ -424,14 +423,13 @@ export default function Dashboard() {
   const watchedCount = useMemo(() => movies.filter((m) => m.watched).length, [movies]);
   const unwatchedCount = movies.length - watchedCount;
   const favoriteCount = useMemo(() => movies.filter((m) => m.favorite).length, [movies]);
-  const genreGroups = useMemo(() => groupMoviesByGenre(movies), [movies]);
-  const availableGenres = useMemo(() => {
-    const genres = new Set(movies.flatMap(getMovieGenres));
-    if (movies.some((movie) => getMovieGenres(movie).length === 0)) {
-      genres.add(UNKNOWN_GENRE);
-    }
-    return [...genres].sort((genreA, genreB) => genreA.localeCompare(genreB, "id"));
-  }, [movies]);
+  const continueMovies = useMemo(
+    () => movies
+      .filter((movie) => !movie.watched)
+      .sort((a, b) => Number(b.favorite) - Number(a.favorite) || Number(b.personalRating || 0) - Number(a.personalRating || 0))
+      .slice(0, 4),
+    [movies]
+  );
   const watchedPercent = movies.length ? Math.round((watchedCount / movies.length) * 100) : 0;
   const activeSpotlightIndex = movies.length ? spotlightIndex % movies.length : 0;
   const spotlightMovie = movies[activeSpotlightIndex] || null;
@@ -460,13 +458,7 @@ export default function Dashboard() {
         (collectionFilter === "watched" && movie.watched) ||
         (collectionFilter === "unwatched" && !movie.watched) ||
         (collectionFilter === "favorites" && movie.favorite);
-      const movieGenres = getMovieGenres(movie);
-      const matchesGenre =
-        !collectionGenre ||
-        (collectionGenre === UNKNOWN_GENRE
-          ? movieGenres.length === 0
-          : movieGenres.includes(collectionGenre));
-      return matchesQuery && matchesFilter && matchesGenre;
+      return matchesQuery && matchesFilter;
     });
     const yearOf = (m) => String(m.year || m.expectedYear || "");
     return filtered.sort((a, b) => {
@@ -476,7 +468,7 @@ export default function Dashboard() {
       if (collectionSort === "year-asc") return yearOf(a).localeCompare(yearOf(b));
       return movies.indexOf(a) - movies.indexOf(b);
     });
-  }, [movies, collectionSearch, collectionFilter, collectionGenre, collectionSort]);
+  }, [movies, collectionSearch, collectionFilter, collectionSort]);
 
   const selectedMovie = useMemo(
     () => movies.find((m) => m.uid === selectedUid) || null,
@@ -490,6 +482,7 @@ export default function Dashboard() {
     setSignOutError("");
     try {
       await logout();
+      setLogoutConfirmOpen(false);
       navigate("/login", { replace: true });
     } catch (error) {
       setSignOutError(error.message || "Gagal keluar. Coba lagi.");
@@ -506,6 +499,12 @@ export default function Dashboard() {
   function goToList(filter) {
     setCollectionFilter(filter);
     document.getElementById("collection-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function chooseRandomMovie() {
+    if (!continueMovies.length) return;
+    const movie = continueMovies[Math.floor(Math.random() * continueMovies.length)];
+    setSelectedUid(movie.uid);
   }
 
   function focusCollectionSearch() {
@@ -735,9 +734,6 @@ export default function Dashboard() {
 
   const navItems = [
     { id: "all", label: "HOME", icon: "home", onClick: () => { setCollectionFilter("all"); scrollToTop(); }, active: collectionFilter === "all" },
-    { id: "explore", label: "SEARCH", icon: "explore", onClick: focusCollectionSearch, active: false },
-    { id: "unwatched", label: "WATCHLIST", icon: "watchlist", onClick: () => goToList("unwatched"), active: collectionFilter === "unwatched" },
-    { id: "favorites", label: "FAV", icon: "favorite", onClick: () => goToList("favorites"), active: collectionFilter === "favorites" },
     { id: "genres", label: "GENRE", icon: "genres", onClick: () => navigate("/genres"), active: false },
   ];
 
@@ -797,7 +793,7 @@ export default function Dashboard() {
         </button>
         <button
           type="button"
-          onClick={signOut}
+          onClick={() => setLogoutConfirmOpen(true)}
           disabled={signingOut}
           className="group mt-3 flex items-center justify-center gap-2 rounded-xl border border-[#F5F3EE]/15 bg-[#F5F3EE]/[0.035] px-4 py-2.5 text-xs font-semibold tracking-[0.08em] text-[#F5F3EE]/60 backdrop-blur transition duration-300 hover:border-[#FF5A4F]/35 hover:bg-[#FF5A4F]/10 hover:text-[#F5F3EE]"
           aria-label="Keluar"
@@ -824,7 +820,7 @@ export default function Dashboard() {
             </div>
             <button
               type="button"
-              onClick={signOut}
+              onClick={() => setLogoutConfirmOpen(true)}
               disabled={signingOut}
               className="group grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#F5F3EE]/15 bg-[#F5F3EE]/[0.04] text-[#F5F3EE]/65 backdrop-blur transition duration-300 hover:border-[#FF5A4F]/40 hover:bg-[#FF5A4F]/12 hover:text-[#F5F3EE] lg:hidden"
               aria-label="Keluar"
@@ -872,6 +868,56 @@ export default function Dashboard() {
               );
             })}
           </section>
+
+          {continueMovies.length > 0 && (
+            <section
+              aria-label="Lanjutkan menonton"
+              className="mt-6 rounded-2xl border border-[#F5F3EE]/15 bg-[#12285A]/75 p-4 shadow-lg sm:p-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#FF8A81]">Smart watch queue</p>
+                  <h2 className="mt-1 text-lg font-semibold">Lanjutkan menonton</h2>
+                  <p className="mt-1 text-xs text-[#F5F3EE]/55">Pilihan belum ditonton, favorit dan rating diprioritaskan.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={chooseRandomMovie}
+                  className="rounded-full border border-[#FF5A4F]/50 bg-[#FF5A4F]/15 px-3.5 py-2 text-xs font-semibold text-[#F5F3EE] transition hover:bg-[#FF5A4F]/30"
+                >
+                  ✦ Pilihkan saya
+                </button>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {continueMovies.map((movie) => (
+                  <button
+                    key={movie.uid}
+                    type="button"
+                    onClick={() => setSelectedUid(movie.uid)}
+                    className="group flex min-w-0 items-center gap-2 rounded-xl border border-[#F5F3EE]/10 bg-[#0B1F4B]/45 p-2 text-left transition hover:-translate-y-0.5 hover:border-[#FF5A4F]/50 hover:bg-[#FF5A4F]/10"
+                    aria-label={`Lanjutkan ${movie.title}`}
+                  >
+                    <span className="h-14 w-10 shrink-0 overflow-hidden rounded-lg bg-[#F5F3EE]/10">
+                      {movie.poster ? (
+                        <img
+                          src={movie.poster.replace("/w500/", "/w185/")}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <span className="grid h-full place-items-center p-1 text-[8px] text-[#F5F3EE]/55">Film</span>
+                      )}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="movie-title block truncate text-xs font-semibold">{movie.title}</span>
+                      <span className="mt-1 block text-[10px] text-[#F5F3EE]/50">{movie.year || movie.expectedYear || "Segera"}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* ===== Cinematic interactive spotlight ===== */}
           {spotlightMovie && (
@@ -1028,10 +1074,9 @@ export default function Dashboard() {
               <div>
                 <h1 className="text-2xl font-semibold tracking-tight">{activeFilterLabel}</h1>
                 <p className="mt-1 text-xs text-[#F5F3EE]/55" aria-live="polite">
-                  {collectionSearch.trim() || collectionFilter !== "all" || collectionGenre
+                  {collectionSearch.trim() || collectionFilter !== "all"
                     ? `Menampilkan ${visibleMovies.length} dari ${movies.length} film`
                     : `${movies.length} film dalam koleksi`}
-                  {collectionGenre ? ` · Genre: ${collectionGenre}` : ""}
                   {" · "}
                   <span className={saveStatus === "error" ? "text-[#F5F3EE]" : ""} role="status">{saveLabel}</span>
                 </p>
@@ -1084,64 +1129,6 @@ export default function Dashboard() {
                   </button>
                 );
               })}
-            </div>
-
-            <section aria-label="Genre film" className="mt-4">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-xs font-semibold tracking-[0.12em] text-[#F5F3EE]/60">
-                  GENRE FILM
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => navigate("/genres")}
-                  className="text-xs text-[#FF8A81] transition hover:text-[#F5F3EE]"
-                >
-                  Semua genre
-                </button>
-              </div>
-              {genreGroups.length ? (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {genreGroups.map(([genre, genreMovies]) => (
-                    <button
-                      key={genre}
-                      type="button"
-                      onClick={() => navigate(`/genres/${getGenreSlug(genre)}`)}
-                      className="rounded-full border border-[#F5F3EE]/20 px-3 py-1.5 text-xs text-[#F5F3EE]/80 transition hover:border-[#FF5A4F] hover:bg-[#FF5A4F]/15 hover:text-[#F5F3EE]"
-                    >
-                      {genre}
-                      <span className="ml-1.5 text-[#F5F3EE]/45">{genreMovies.length}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-2 text-xs text-[#F5F3EE]/45">
-                  Genre akan muncul setelah film tersimpan.
-                </p>
-              )}
-            </section>
-
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <label className="sr-only" htmlFor="collection-genre">
-                Filter berdasarkan genre
-              </label>
-              <select
-                id="collection-genre"
-                value={collectionGenre}
-                onChange={(event) => setCollectionGenre(event.target.value)}
-                className="min-h-10 rounded-full border border-[#F5F3EE]/20 bg-[#0B1F4B] px-4 py-2 text-sm text-[#F5F3EE] outline-none focus:border-[#FF5A4F]"
-              >
-                <option value="">Semua genre</option>
-                {availableGenres.map((genre) => (
-                  <option key={genre} value={genre}>{genre}</option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => navigate("/genres")}
-                className="min-h-10 rounded-full border border-[#F5F3EE]/20 px-4 py-2 text-sm text-[#F5F3EE]/75 transition hover:border-[#FF5A4F]/60 hover:text-[#F5F3EE]"
-              >
-                Lihat halaman genre
-              </button>
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label="Aksi massal koleksi">
@@ -1199,7 +1186,7 @@ export default function Dashboard() {
                   <MovieCard
                     key={movie.uid}
                     movie={movie}
-                    eager={index < 5}
+                    eager={index < 2}
                     onOpen={() => setSelectedUid(movie.uid)}
                     onToggleFavorite={() => updateMovie(movie.uid, { favorite: !movie.favorite })}
                     onToggleWatched={() => updateMovie(movie.uid, { watched: !movie.watched })}
@@ -1215,7 +1202,7 @@ export default function Dashboard() {
                 </p>
                 <button
                   type="button"
-                  onClick={movies.length === 0 ? openAdd : () => { setCollectionSearch(""); setCollectionFilter("all"); setCollectionGenre(""); }}
+                  onClick={movies.length === 0 ? openAdd : () => { setCollectionSearch(""); setCollectionFilter("all"); }}
                   className="mt-4 rounded-full bg-[#FF5A4F] px-5 py-2 text-sm transition hover:brightness-125"
                 >
                   {movies.length === 0 ? "Tambah film" : "Reset filter"}
@@ -1229,11 +1216,9 @@ export default function Dashboard() {
       {/* ===== Bottom navigation (HP) ===== */}
       <nav
         aria-label="Navigasi utama"
-        className="da-bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 items-center border-t border-[#F5F3EE]/15 bg-[#0B1F4B]/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur lg:hidden"
+        className="da-bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 items-center border-t border-[#F5F3EE]/15 bg-[#0B1F4B]/95 px-5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur lg:hidden"
       >
-        {navItems.slice(0, 2).map((item) => (
-          <BottomNavButton key={item.id} item={item} />
-        ))}
+        <BottomNavButton item={navItems[0]} />
         <button
           type="button"
           onClick={openAdd}
@@ -1242,9 +1227,7 @@ export default function Dashboard() {
         >
           <Icon name="plus" className="h-5 w-5" />
         </button>
-        {navItems.slice(2).map((item) => (
-          <BottomNavButton key={item.id} item={item} />
-        ))}
+        <BottomNavButton item={navItems[1]} />
       </nav>
 
       {/* ===== Undo toast ===== */}
@@ -1267,12 +1250,12 @@ export default function Dashboard() {
                 {selectedMovie.poster ? (
                   <img src={selectedMovie.poster} alt={`Poster ${selectedMovie.title}`} className="h-full w-full object-cover" />
                 ) : (
-                  <span className="grid h-full place-items-center p-3 text-center text-xs text-[#F5F3EE]/60">{selectedMovie.title}</span>
+                  <span className="movie-title grid h-full place-items-center p-3 text-center text-xs text-[#F5F3EE]/60">{selectedMovie.title}</span>
                 )}
               </div>
             </div>
             <div className="min-w-0">
-              <h2 className="text-2xl font-semibold tracking-tight">{selectedMovie.title}</h2>
+              <h2 className="movie-title text-2xl font-semibold tracking-tight">{selectedMovie.title}</h2>
               <p className="mt-1 text-sm text-[#F5F3EE]/60">
                 {selectedMovie.year || selectedMovie.expectedYear || "Tahun tidak diketahui"}
                 {selectedMovie.rating ? ` · ★ ${selectedMovie.rating} TMDB` : ""}
@@ -1445,7 +1428,7 @@ export default function Dashboard() {
                         >
                           <Poster src={movie.poster} title={movie.title} />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm">{movie.title}</span>
+                            <span className="movie-title block truncate text-sm">{movie.title}</span>
                             <span className="mt-1 block text-xs text-[#F5F3EE]/55">
                               {movie.year || "Tahun belum tersedia"}
                               {movie.rating ? ` · ★ ${movie.rating}` : ""}
@@ -1470,6 +1453,35 @@ export default function Dashboard() {
           </div>
         </ModalShell>
       )}
+      {logoutConfirmOpen && (
+        <ModalShell onClose={() => !signingOut && setLogoutConfirmOpen(false)} label="Konfirmasi keluar">
+          <h2 className="text-xl font-semibold text-[#F5F3EE]">Keluar dari akun?</h2>
+          <p className="mt-2 text-sm text-[#F5F3EE]/65">
+            Anda harus masuk kembali untuk membuka koleksi film.
+          </p>
+          {signOutError && (
+            <p role="alert" className="mt-3 text-sm text-[#FFABA3]">{signOutError}</p>
+          )}
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setLogoutConfirmOpen(false)}
+              disabled={signingOut}
+              className="min-h-11 rounded-xl border border-[#F5F3EE]/20 text-sm font-medium text-[#F5F3EE]/75 transition hover:border-[#F5F3EE]/40 hover:text-[#F5F3EE]"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={signOut}
+              disabled={signingOut}
+              className="min-h-11 rounded-xl bg-[#FF5A4F] text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {signingOut ? "Keluar..." : "Ya, keluar"}
+            </button>
+          </div>
+        </ModalShell>
+      )}
     </div>
   );
 }
@@ -1489,7 +1501,7 @@ function MovieCard({ movie, eager, onOpen, onToggleFavorite, onToggleWatched }) 
               className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.06]"
             />
           ) : (
-            <span className="grid h-full place-items-center p-4 text-center text-xs text-[#F5F3EE]/60">{movie.title}</span>
+            <span className="movie-title grid h-full place-items-center p-4 text-center text-xs text-[#F5F3EE]/60">{movie.title}</span>
           )}
           <span className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-[#0B1F4B]/90 via-[#0B1F4B]/10 to-transparent p-3 opacity-0 transition duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
             <span className="text-xs font-medium">Lihat detail</span>
@@ -1499,7 +1511,7 @@ function MovieCard({ movie, eager, onOpen, onToggleFavorite, onToggleWatched }) 
           )}
         </span>
         <span className="block min-w-0 px-3 pb-3 pt-2.5">
-          <span className="block truncate text-sm font-semibold">{movie.title}</span>
+          <span className="movie-title block truncate text-sm font-semibold">{movie.title}</span>
           <span className="mt-0.5 block text-xs text-[#F5F3EE]/55">
             {movie.year || movie.expectedYear || "Tahun tidak diketahui"}
             {movie.watched && movie.personalRating
@@ -1553,13 +1565,7 @@ function BottomNavButton({ item }) {
 }
 
 function BrandMonogram({ className = "", onClick }) {
-  return (
-    <span className={`brand-monogram ${className}`} role="img" aria-label="Logo LLD" onClick={onClick}>
-      <span className="brand-monogram__letter brand-monogram__letter--l" aria-hidden="true">L</span>
-      <span className="brand-monogram__letter brand-monogram__letter--l2" aria-hidden="true">L</span>
-      <span className="brand-monogram__letter brand-monogram__letter--d" aria-hidden="true">D</span>
-    </span>
-  );
+  return <BrandLogo className={className} onClick={onClick} />;
 }
 
 function PersonalRating({ value, onChange }) {
