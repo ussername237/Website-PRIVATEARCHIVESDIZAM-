@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import ArrowIcon from "./ArrowIcon.jsx";
 import { logout } from "../lib/auth.js";
 
-export default function AppNavigation({ onBack, hideSearch = false }) {
+export default function AppNavigation({ onBack, hideSearch = false, hideBack = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [signOutError, setSignOutError] = useState("");
@@ -87,7 +87,7 @@ export default function AppNavigation({ onBack, hideSearch = false }) {
           </span>
         </Link>
 
-        {!isGenrePage && (
+        {!isGenrePage && !hideBack && (
           <button
             type="button"
             onClick={onBack || goBack}

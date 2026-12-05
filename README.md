@@ -166,8 +166,6 @@ movie-vault/
 │   └── site.css                 # Style tambahan
 ├── worker/
 │   └── index.js                 # Endpoint Worker API
-├── .dev.vars.example            # Contoh secret Worker lokal
-├── .env.example                 # Contoh konfigurasi API key
 ├── AUTH_SETUP.md                # Panduan autentikasi
 ├── package.json                 # Dependensi dan scripts
 ├── vite.config.js               # Konfigurasi Vite
@@ -202,20 +200,20 @@ Pastikan perangkat sudah memiliki:
 
 3. **Buat konfigurasi secret lokal**
 
-   Salin `.dev.vars.example` menjadi `.dev.vars`:
+   Buat file `.dev.vars` secara lokal:
 
    ```bash
-   cp .dev.vars.example .dev.vars
+   touch .dev.vars
    ```
 
    Isi `SESSION_SECRET` dan `REGISTRATION_SECRET` dengan nilai acak yang kuat (minimal 32 karakter).
 
 4. **Konfigurasi API key film (opsional)**
 
-   Salin `.env.example` menjadi `.env.local`:
+   Buat file `.env.local` secara lokal:
 
    ```bash
-   cp .env.example .env.local
+   touch .env.local
    ```
 
    Isi `VITE_TMDB_KEY` dengan API key TMDB. Jika digunakan, isi juga variabel OMDb sesuai kebutuhan.
@@ -262,7 +260,7 @@ File `.dev.vars` digunakan secara lokal ketika menjalankan `npm run dev`.
 | `SESSION_SECRET` | String acak minimal 32 karakter untuk penandatanganan token sesi cookie |
 | `REGISTRATION_SECRET` | Kode rahasia untuk mengotorisasi pendaftaran akun baru |
 
-> ⚠️ **Penting:** Jangan pernah mengunggah file `.dev.vars` atau `.env.local` yang berisi nilai rahasia ke repository publik. Unggah hanya file contoh seperti `.dev.vars.example` dan `.env.example`.
+> ⚠️ **Penting:** Jangan pernah mengunggah file `.dev.vars` atau `.env.local` yang berisi nilai rahasia ke repository publik. Kedua file tersebut sudah masuk `.gitignore`.
 
 ### Secret Cloudflare Production
 

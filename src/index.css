@@ -78,6 +78,56 @@ input:focus, select:focus, textarea:focus {
   border-color: rgba(179, 38, 53, 0.8);
   box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.16);
 }
+
+/* Detail film mengikuti identitas visual dashboard dan memakai watermark yang sama. */
+.detail-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 86% 12%, rgba(255, 90, 79, 0.14), transparent 34%),
+    radial-gradient(ellipse at 9% 73%, rgba(245, 243, 238, 0.045), transparent 32%),
+    var(--da-night);
+}
+.detail-page::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: linear-gradient(135deg, rgba(18, 40, 90, 0.72), transparent 48%);
+  pointer-events: none;
+}
+.detail-page .detail-watermark {
+  z-index: 0;
+  color: rgba(245, 243, 238, 0.08);
+}
+.detail-page > main { position: relative; z-index: 1; }
+.detail-page .text-white,
+.detail-page .text-slate-200 { color: var(--da-sand) !important; }
+.detail-page .text-slate-400,
+.detail-page .text-slate-500 { color: var(--da-muted) !important; }
+.detail-page [class~="bg-[#111318]"],
+.detail-page [class~="bg-[#101216]"],
+.detail-page [class~="bg-[#191b20]"] {
+  background-color: rgba(18, 40, 90, 0.72) !important;
+}
+.detail-page [class*="border-white"] { border-color: var(--da-line) !important; }
+.detail-page .detail-back-link {
+  color: var(--da-sand);
+  border-color: var(--da-line);
+}
+.detail-page .detail-back-link:hover,
+.detail-page a:hover { color: var(--da-wine-hover); }
+.detail-page button.bg-white {
+  background-color: var(--da-wine) !important;
+  color: var(--da-sand) !important;
+}
+.detail-page button.bg-white:hover { background-color: var(--da-wine-hover) !important; }
+.detail-page select {
+  color: var(--da-sand);
+  background-color: var(--da-night) !important;
+  border-color: var(--da-line);
+}
 nav, header { border-color: var(--da-line); }
 
 /* ==========================================================

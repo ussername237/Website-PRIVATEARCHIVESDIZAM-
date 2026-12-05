@@ -193,13 +193,27 @@ export default function MovieDetails() {
   }
 
   return (
-    <div className="archive-secondary-page min-h-screen bg-[#0D0B0E] text-[#D8C9A7]">
-      <AppNavigation />
+    <div className="detail-page min-h-screen bg-[#0B1F4B] text-[#F5F3EE]">
+      <div className="dashboard-watermark detail-watermark" aria-hidden="true">
+        <span>LAZIR</span>
+        <span>LAZIAF</span>
+        <span>DIZAM</span>
+      </div>
+      <AppNavigation hideBack />
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
         <Link
-          to="/explore"
-          aria-label="Kembali ke Cari"
-          title="Kembali ke Cari"
+          to={location.state?.returnToAdd ? "/dashboard" : "/explore"}
+          state={
+            location.state?.returnToAdd
+              ? {
+                  returnToAdd: true,
+                  addTitle: location.state.addTitle,
+                  addYear: location.state.addYear,
+                }
+              : undefined
+          }
+          aria-label="Kembali"
+          title="Kembali"
           className="detail-back-link"
         >
           <ArrowIcon direction="left" className="detail-back-link__arrow" />

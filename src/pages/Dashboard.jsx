@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import ArrowIcon from "../components/ArrowIcon.jsx";
 import UndoToast from "../components/UndoToast.jsx";
 import { getSession, logout } from "../lib/auth.js";
@@ -96,6 +96,7 @@ function Icon({ name, className = "h-5 w-5" }) {
 }
 export default function Dashboard() {
   const navigate = useNavigate();
+  const location = useLocation();
   const email = getSession()?.email || "";
   const [movies, setMovies] = useState(() => loadMovies(email));
   const [collectionLoaded, setCollectionLoaded] = useState(false);
@@ -129,6 +130,14 @@ export default function Dashboard() {
   const saveVersion = useRef(0);
   const spotlightPointer = useRef(null);
   const skipSpotlightClick = useRef(false);
+
+  useEffect(() => {
+    if (!location.state?.returnToAdd) return;
+    setNewTitle(location.state.addTitle || "");
+    setNewYear(location.state.addYear || "");
+    setAddOpen(true);
+    navigate("/dashboard", { replace: true, state: null });
+  }, [location.state, navigate]);
 
   useEffect(() => {
     if (!addOpen) {
@@ -1419,15 +1428,31 @@ export default function Dashboard() {
                     );
                     return (
                       <article key={movie.tmdbId} className="da-add-modal__result flex items-center gap-3 p-3 transition">
-                        <Poster src={movie.poster} title={movie.title} />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm">{movie.title}</p>
-                          <p className="mt-1 text-xs text-[#F5F3EE]/55">
-                            {movie.year || "Tahun belum tersedia"}
-                            {movie.rating ? ` · ★ ${movie.rating}` : ""}
-                            {!movie.poster ? " · Tanpa poster" : ""}
-                          </p>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(`/movie/${movie.tmdbId}`, {
+                              state: {
+                                movie,
+                                returnToAdd: true,
+                                addTitle: newTitle,
+                                addYear: newYear,
+                              },
+                            })
+                          }
+                          className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left outline-none transition hover:bg-[#F5F3EE]/[0.06] focus-visible:ring-2 focus-visible:ring-[#FF8A81]"
+                          aria-label={`Lihat detail film: ${movie.title}`}
+                        >
+                          <Poster src={movie.poster} title={movie.title} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm">{movie.title}</span>
+                            <span className="mt-1 block text-xs text-[#F5F3EE]/55">
+                              {movie.year || "Tahun belum tersedia"}
+                              {movie.rating ? ` · ★ ${movie.rating}` : ""}
+                              {!movie.poster ? " · Tanpa poster" : ""}
+                            </span>
+                          </span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => addMovie(movie)}
